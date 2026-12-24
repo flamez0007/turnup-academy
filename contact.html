@@ -49,7 +49,7 @@ form{margin-top:52px;padding:0 10px}
 .backend-note.show{display:block}
 .connect{margin-top:57px;padding-right:38px;display:grid;grid-template-columns:minmax(360px,1fr) 785px;column-gap:40px;align-items:center}
 .connect h2{margin-left:19px;font-size:50px;line-height:1.28;font-weight:600;color:var(--navy)}
-.whatsapp-panel{width:100%;min-height:134px;border:0;border-radius:0;background:var(--whatsapp);display:flex;align-items:center;gap:28px;padding:22px 24px 22px 34px;text-align:left;box-shadow:4px 4px 6px rgba(0,0,0,.18)}
+.whatsapp-panel{width:100%;text-decoration:none;min-height:134px;border:0;border-radius:0;background:var(--whatsapp);display:flex;align-items:center;gap:28px;padding:22px 24px 22px 34px;text-align:left;box-shadow:4px 4px 6px rgba(0,0,0,.18)}
 .whatsapp-panel img{width:92px;height:92px;flex:0 0 auto;display:block}
 .whatsapp-label{flex:1;min-height:80px;background:var(--pale);color:var(--navy);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 18px;font-size:38px;line-height:1.2;font-weight:500;box-shadow:inset 5px 5px 7px rgba(11,31,58,.28),inset 1px 1px 0 rgba(11,31,58,.18)}
 .whatsapp-note{grid-column:2;margin-top:18px}
@@ -115,16 +115,14 @@ form{margin-top:44px;padding:0}.details-grid{grid-template-columns:1fr;row-gap:4
 <div class="field field-message"><label for="message">Message:</label><textarea id="message" name="message" required aria-describedby="message-error"></textarea><p class="error" id="message-error"></p></div>
 </div>
 <div class="send-row"><button class="navy-button" type="submit">Send message</button></div>
-<p class="backend-note" id="backend-note" role="status">Your message has not been sent — this form is not connected yet. Please message us on WhatsApp instead, using the “Message us on Whatsapp” option below.</p>
 </form>
 
 <section class="connect" aria-labelledby="connect-heading">
 <h2 id="connect-heading">Connect with us<br>via WhatsApp</h2>
-<button class="whatsapp-panel" id="whatsapp-panel" type="button" aria-describedby="whatsapp-note">
+<a class="whatsapp-panel" id="whatsapp-panel" href="https://wa.me/2349072677417" target="_blank" rel="noopener noreferrer">
 <img src="data:image/webp;base64,UklGRhwFAABXRUJQVlA4IBAFAAAwHwCdASpsAGwAPk0gjEQioiEcuuQAKATEswBlWIAdsGFfpf5Xc81t/4s6MNC3alOV8wD9PukR5gP2u9Wz/EepL/Iei51FfoLdLX5W+qW+aexH9WPTl8rvuyqeEOlradPTxSW4xQdgOYiyRe+N39SYajtJYWbRLRQ/XMI7DP5MpEzo/1GLD497F6wfUM6swnt+AdNtBbTmDOeJEfVgmVn6nFi+dEHVzWLL8bboGLpcCdllrsAiLG9JLcNU55UjOPGkQerH/hFYfiRfbdf8ihdDhfr9bB2dubBuYu4+EEzUe9PzqNd5qD5sNUg+g271Db63kQ3Z3misd2thqgOiTdqBKQgA/vhuM/j8MDgTr/zVaIjLLpePS9EH/VfbA4PTvwVAXN47ahPfeeX83cJF/qKVyr0ghd1zuf1vTOc8SnUOvi61WixuW635MMqsjd/hVyCTklcYUCjqTRhOuvUPw73WSOJPn/feTURt/0FzTkf9L9hcZlEu0At2+na58wGYDQzZdINuj+i9HB/5IHZCF8OKm95OzBvQIKALaQv8Xa6Toqt/EMiuhu0V324nrCO4Tt/G5Y4BeXjOMBgsN2qBxl3lzyb04+3pZHpGQdVpV/dlj4DG5xeIzMpLECHMOSuWhqDjFnjf3KLnWTamavGFfW81sQeeOLubuVc3G084s2/vYkEeZngUrp2STVYGzJAElUp2umcf7sibC/mvehYhQjb0odzWD8D5SbSVH1igLlWAetKAWYcxXHXOGFqr4R5YNMIpM0GIAECVyX0giHFxAEJSfrDwYxfE4AMdk1AB4RMQ6sqbpxo9alTHk68rQrokAcrQI6LA4RQPuBv5AbHkitngYmxS6SHvgMnq22VGh5Y3llujUejdJKb+7BYQsl/0SO8qNuf/jHxqod/ZXt6zMu7fRs1pwYXlnB267VHdtW9WZnc/I2XC2w1cWrY8oJBicDqaR4wiJ089grDGl53GplhefW02FgfPA1sSy2lf5KVbsk0HSsYPYX1YNj5g6ha9Vfi1U/Ys2DhvDEDrmGAW4/rwIVilhNHw+GAZtJMVoKitc87E6NXUM3ozQeOtXko1otoNA5s/W18LKBCDUfihJ2KYfDO5kWkuufARGEePs+yRmjwOaK7sRrBinz17YyKFnmUjdaP/8YMGqp/b5//hNb65G4jnLJVFod8oeP+OEj5SaOCu0fB81tFB/PSKJNJk5zb9NVnsQ9t9WvN4P0NDFXEu49FS5akmWSqkkoQ+O4Me0T7DC1/DuKRrY+EYpasEkirwlvIqEx8T2HEaCuT04L1jyHdCzZfj2QTQTiJnIkJPYgrQXyd6mZIpQnwJn+GgJfSd1JS5VUsgbCLM9flG9SQcAE7rY5rRTXODlL+B+BBDp0ahG8EUSG49Hl9Ys6tJpdlNlvymlpXHTH2ORvxPWX7vRoAGSI+hwl/lGIBNRPvK9a2/+szp+nzLiroCAiG84vrsn6/7VN14wCnnaemh/KdRo3IuB485WucA3mRC6gELwBcMKNs5zdkpYZq8jtHQBTwTy6Q3lheOWwnvIs5zc+an1RbM5ZUw+ivrIigrJ/QizirlmtMHnA68RrAMGG0W/fKdQE3GdoPwi+sw4WRDbXzABEIACvQDZyyGwJ9uOIAyVNp2lQpQNFWeE5pFdumuYC+1tcVZNbg98jnMJ+gL1HkyBur9rLOL536rCwne5qJcW8RN+4HdOTJhoKDkmg4AAAA=" alt="" aria-hidden="true">
 <span class="whatsapp-label">Message us on Whatsapp</span>
-</button>
-<p class="backend-note whatsapp-note" id="whatsapp-note" role="status">The WhatsApp link is not connected on this page yet, so this button cannot open a chat for now. Please check back shortly — we are wiring it up.</p>
+</a>
 </section>
 
 <section class="holiday" aria-labelledby="holiday-heading">
@@ -174,20 +172,17 @@ function validate(focusFirst){
 }
 ["name","phone-number","message"].forEach(function(id){
  document.getElementById(id).addEventListener("input",function(){
-  if(document.getElementById("backend-note").classList.contains("show")||this.getAttribute("aria-invalid")==="true")validate(false);
+  if(this.getAttribute("aria-invalid")==="true")validate(false);
  });
 });
 document.getElementById("contact-form").addEventListener("submit",function(event){
  event.preventDefault();
  if(!validate(true))return;
- var note=document.getElementById("backend-note");
- note.classList.add("show");
- note.scrollIntoView({behavior:"smooth",block:"center"});
-});
-document.getElementById("whatsapp-panel").addEventListener("click",function(){
- var note=document.getElementById("whatsapp-note");
- note.classList.add("show");
- note.scrollIntoView({behavior:"smooth",block:"center"});
+ var name=document.getElementById("name").value.trim();
+ var phone=document.getElementById("phone-number").value.trim();
+ var message=document.getElementById("message").value.trim();
+ var text="Hello TurnUp Academy, my name is "+name+".\nPhone Number: "+phone+"\n\n"+message;
+ window.open("https://wa.me/2349072677417?text="+encodeURIComponent(text),"_blank","noopener,noreferrer");
 });
 })();
 </script>
