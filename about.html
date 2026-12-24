@@ -213,6 +213,12 @@ footer{margin-top:56px}
 .holiday{margin-top:52px;min-height:0}.holiday>img{opacity:.78}.holiday::after{background:linear-gradient(90deg,rgba(11,31,58,.88),rgba(11,31,58,.52))}.holiday-copy{padding:34px 20px 30px}.holiday .old{font-size:30px}.holiday .new{font-size:56px}.holiday p{font-size:17px}
 }
 
+
+/* Tutor portrait fix 2026-12-24: flush panel anchoring, gradient blend, full mobile portrait */
+.tutor-frame{right:0;top:auto;bottom:0;width:330px;height:443px}
+.tutor-frame img{width:332px;height:445px;filter:drop-shadow(18px 10px 12px rgba(0,0,0,.18))}
+.tutor::after{content:"";position:absolute;right:260px;top:0;width:55px;height:100%;background:linear-gradient(to right,#FF7A00,rgba(255,122,0,0));z-index:3;pointer-events:none}
+@media(max-width:820px){.tutor::after{display:none}.tutor-frame{position:relative;right:auto;top:auto;bottom:auto;width:min(300px,100%);height:auto;margin:-14px auto 0}.tutor-frame img{width:100%;height:auto;object-fit:contain}}
 </style>
 </head>
 <body>

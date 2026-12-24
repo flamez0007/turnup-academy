@@ -178,6 +178,13 @@ section{padding-top:44px}.skills h2{margin-top:0}.logos{height:auto;margin-top:2
 footer{padding:52px 0 32px}.foot{grid-template-columns:1fr;gap:30px}.foot p,.foot li,.foot h4,.copy{font-size:18px;line-height:30px}.copy{margin-top:36px}
 }
 
+
+/* Tutor portrait fix 2026-12-24: flush panel anchoring, gradient blend, full mobile portrait */
+.tutor-frame{right:0;top:auto;bottom:0;width:330px;height:443px}
+.tutor img.cutout{width:332px;height:445px;filter:drop-shadow(18px 10px 12px rgba(0,0,0,.18))}
+.tutor::after{left:auto;right:260px;top:0;width:55px;height:100%;background:linear-gradient(to right,#FF7A00,rgba(255,122,0,0));z-index:3}
+@media(max-width:1020px){.tutor-frame{width:290px;height:389px}.tutor img.cutout{width:292px;height:390px}.tutor::after{display:block;right:229px;width:48px}}
+@media(max-width:600px){.tutor::after{display:none}.tutor-frame{position:relative;right:auto;top:auto;bottom:auto;width:min(300px,100%);height:auto;margin:-18px auto 0}.tutor img.cutout{width:100%;height:auto;object-fit:contain}}
 </style>
 </head>
 <body>
