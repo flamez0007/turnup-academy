@@ -185,6 +185,32 @@ footer{padding:52px 0 32px}.foot{grid-template-columns:1fr;gap:30px}.foot p,.foo
 .tutor::after{left:auto;right:260px;top:0;width:55px;height:100%;background:linear-gradient(to right,#FF7A00,rgba(255,122,0,0));z-index:3}
 @media(max-width:1020px){.tutor-frame{width:290px;height:389px}.tutor img.cutout{width:292px;height:390px}.tutor::after{display:block;right:229px;width:48px}}
 @media(max-width:600px){.tutor::after{display:none}.tutor-frame{position:relative;right:auto;top:auto;bottom:auto;width:min(300px,100%);height:auto;margin:-18px auto 0}.tutor img.cutout{width:100%;height:auto;object-fit:contain}}
+
+/* Animation + tutor portrait scale fix 2026-12-24 */
+@keyframes tu-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes tu-price{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.hero-copy>*,.contact-heading,.register-heading,.holiday-copy>*{animation:tu-rise .8s cubic-bezier(.22,.61,.36,1) both}
+.hero-copy>*:nth-child(2),.holiday-copy>*:nth-child(2){animation-delay:.12s}
+.hero-copy>*:nth-child(3),.holiday-copy>*:nth-child(3){animation-delay:.24s}
+.hero-copy>*:nth-child(4),.holiday-copy>*:nth-child(4){animation-delay:.36s}
+html.js-anim .reveal-init{opacity:0;transform:translateY(20px)}
+html.js-anim .reveal-init.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.22,.61,.36,1);transition-delay:var(--rd,0s)}
+.who-card,.how-card,.skill-card,.mission-card,.why-card,.logo-item{transition:transform .35s ease,box-shadow .35s ease}
+.who-card:hover,.how-card:hover,.skill-card:hover,.mission-card:hover,.why-card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(11,31,58,.14)}
+.logo-item:hover{transform:translateY(-4px)}
+.btn,.turn-up,.navy-button{transition:background-color .25s ease,color .25s ease,transform .25s ease,border-color .25s ease}
+.btn:hover,.turn-up:hover,.navy-button:hover{transform:translateY(-2px)}
+.btn:active,.turn-up:active,.navy-button:active{transform:translateY(0)}
+.nav-links a{position:relative;transition:color .25s ease}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;background:var(--orange,#FF7A00);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+.nav-links a:hover::after,.nav-links a:focus-visible::after{transform:scaleX(1)}
+.holiday .new{display:inline-block;animation:tu-price 2.6s ease-in-out infinite}
+.tutor::after{display:none!important}
+.tutor-frame{right:36px!important;top:auto!important;bottom:0!important;width:250px!important;height:auto!important;overflow:visible!important}
+.tutor-frame img,.tutor img.cutout{width:100%!important;height:auto!important;max-width:100%!important;object-fit:contain!important;filter:drop-shadow(10px 8px 10px rgba(0,0,0,.16))!important}
+@media(max-width:1020px){.tutor-frame{width:220px!important;right:24px!important}}
+@media(max-width:820px){.tutor-frame{position:relative!important;right:auto!important;bottom:auto!important;width:min(260px,82%)!important;margin:6px auto 0!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html.js-anim .reveal-init{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -290,6 +316,17 @@ footer{padding:52px 0 32px}.foot{grid-template-columns:1fr;gap:30px}.foot p,.foo
   setTimeout(tick,1000);
  }
  tick();
+})();
+</script>
+
+<script>
+(function(){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+ document.documentElement.classList.add('js-anim');
+ var els=document.querySelectorAll('section,.who-card,.how-card,.skill-card,.logo-item,.mission-card,.why-card,.holiday,.tutor,.field,.account-item,footer');
+ var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+ els.forEach(function(el,i){el.classList.add('reveal-init');el.style.setProperty('--rd',((i%4)*0.08)+'s');io.observe(el);});
+ setTimeout(function(){els.forEach(function(el){el.classList.add('in');});},4000);
 })();
 </script>
 </body>
