@@ -204,7 +204,7 @@ html.js-anim .reveal-init.in{opacity:1;transform:none;transition:opacity .7s eas
 <section aria-label="Your details">
 <div class="details-grid">
 <div class="field"><label for="full-name">Full Name:</label><input id="full-name" name="fullName" type="text" autocomplete="name" required aria-describedby="full-name-error"><p class="error" id="full-name-error"></p></div>
-<div class="field"><label for="phone-number">Phone Number:</label><input id="phone-number" name="phoneNumber" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-number-error"><p class="error" id="phone-number-error"></p></div>
+<div class="field"><label for="phone-number">WhatsApp Number:</label><input id="phone-number" name="phoneNumber" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-number-error"><p class="error" id="phone-number-error"></p></div>
 <div class="field"><label for="email-address">Email Address:</label><input id="email-address" name="email" type="email" autocomplete="email" required aria-describedby="email-address-error"><p class="error" id="email-address-error"></p></div>
 <div class="field"><label for="username">Username:</label><input id="username" name="username" type="text" autocomplete="username" required aria-describedby="username-error"><p class="error" id="username-error"></p></div>
 <div class="field"><label for="password">Password:</label><input id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-error"><p class="error" id="password-error"></p></div>
@@ -296,7 +296,7 @@ function validateDetails(focusFirst){
  var fullName=document.getElementById("full-name"),phone=document.getElementById("phone-number"),email=document.getElementById("email-address"),username=document.getElementById("username"),password=document.getElementById("password"),confirmPassword=document.getElementById("confirm-password"),confidence=document.getElementById("confidence-level"),laptop=document.querySelector('input[name="hasLaptop"]:checked');
  return firstInvalid([
   [fullName,setError(fullName,"full-name-error",value("full-name").length>=2?"":"Enter your full name.")],
-  [phone,setError(phone,"phone-number-error",/^[+()\d\s-]{7,24}$/.test(value("phone-number"))?"":"Enter a valid phone number.")],
+  [phone,setError(phone,"phone-number-error",/^[+()\d\s-]{7,24}$/.test(value("phone-number"))?"":"Enter a valid WhatsApp number.")],
   [email,setError(email,"email-address-error",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value("email-address"))?"":"Enter a valid email address.")],
   [username,setError(username,"username-error",/^[A-Za-z0-9_.-]{3,40}$/.test(value("username"))?"":"Use 3–40 letters, numbers, dots, hyphens or underscores.")],
   [password,setError(password,"password-error",password.value.length>=8?"":"Use at least 8 characters.")],
@@ -366,13 +366,66 @@ document.querySelectorAll("[data-copy]").forEach(function(button){
  });
 });
 
+var SUPABASE_URL="https://ryecrpideylimvotukcs.supabase.co";
+var SUPABASE_KEY="sb_publishable_L4_or90RVTaD216gpX_RXQ_Dlx6H25B";
+function showNote(message){
+ var note=document.getElementById("backend-note");
+ note.textContent=message;note.classList.add("show");
+ note.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function api(path,options){
+ options=options||{};options.headers=Object.assign({"apikey":SUPABASE_KEY,"Content-Type":"application/json"},options.headers||{});
+ return fetch(SUPABASE_URL+path,options).then(function(res){
+  return res.text().then(function(text){
+   var data=null;try{data=text?JSON.parse(text):null;}catch(e){}
+   if(!res.ok){var err=new Error((data&&(data.msg||data.message||data.error_description||data.error))||"Request failed");err.data=data;err.status=res.status;throw err;}
+   return data;
+  });
+ });
+}
 document.getElementById("registration-form").addEventListener("submit",function(event){
  event.preventDefault();
  if(paymentSection.hidden){if(validateDetails(true))revealPayment();return;}
  if(!validateDetails(true)||!validatePayment(true))return;
- var note=document.getElementById("backend-note");
- note.classList.add("show");
- note.scrollIntoView({behavior:"smooth",block:"center"});
+ var finalButton=document.getElementById("final-button");
+ finalButton.disabled=true;finalButton.textContent="Submitting…";
+ var email=value("email-address"),password=document.getElementById("password").value;
+ var file=receipt.files[0];
+ api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:email,password:password})})
+ .then(function(auth){
+  if(!auth||!auth.access_token||!auth.user){
+   throw new Error("Account created. Please confirm your email, then contact us on WhatsApp to finish registration — do not pay again.");
+  }
+  var token=auth.access_token,userId=auth.user.id;
+  var authHeaders={"Authorization":"Bearer "+token};
+  var laptop=document.querySelector('input[name="hasLaptop"]:checked');
+  return api("/rest/v1/student_profiles",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},authHeaders),body:JSON.stringify({
+   user_id:userId,full_name:value("full-name"),whatsapp_number:value("phone-number"),email:email,
+   username:value("username"),has_laptop:laptop.value==="yes",confidence_level:document.getElementById("confidence-level").value
+  })}).then(function(){
+   var ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+   var path=userId+"/receipt-"+Date.now()+"."+ext;
+   return fetch(SUPABASE_URL+"/storage/v1/object/payment-receipts/"+path,{
+    method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+token,"Content-Type":file.type,"x-upsert":"false"},body:file
+   }).then(function(res){
+    if(!res.ok)throw new Error("Receipt upload failed. Please try again — your account is saved, do not pay again.");
+    return api("/rest/v1/registrations",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},authHeaders),body:JSON.stringify({
+     user_id:userId,sender_name:value("sender-name"),receipt_path:path,terms_version:"final-2026-12-24",terms_accepted_at:new Date().toISOString()
+    })});
+   });
+  });
+ })
+ .then(function(){
+  finalButton.textContent="Submitted";
+  showNote("Registration received. Your payment is awaiting confirmation — we will message you on WhatsApp once it is checked and approved. Please do not pay again.");
+ })
+ .catch(function(err){
+  finalButton.disabled=false;finalButton.textContent="Register";
+  var msg=err.message||"Something went wrong. Please try again.";
+  if(/already registered|already exists/i.test(msg))msg="This email is already registered. Message us on WhatsApp and we will sort it out — do not pay again.";
+  if(/student_profiles_username|duplicate key/i.test(msg))msg="That username is already taken. Choose another username and submit again.";
+  showNote(msg);
+ });
 });
 })();
 </script>
