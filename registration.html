@@ -44,6 +44,7 @@ h1,.payment h2{font-size:54px;line-height:1.15;font-weight:800;letter-spacing:-.
 .field label,.field legend,.confidence-label{display:block;margin-bottom:20px;font-size:35px;line-height:1.2;font-weight:600;color:var(--navy)}
 .field input[type=text],.field input[type=tel],.field input[type=email],.field input[type=password],.confidence-wrap select{width:100%;height:65px;border:0;border-radius:0;background:var(--pale);color:var(--navy);padding:0 22px;font-size:24px;font-weight:500;box-shadow:inset 5px 5px 7px rgba(11,31,58,.28),inset 1px 1px 0 rgba(11,31,58,.18)}
 .field input[aria-invalid=true],.confidence-wrap select[aria-invalid=true]{outline:3px solid var(--error)}
+.matric-wrap{display:flex;align-items:stretch}.matric-prefix{display:flex;align-items:center;padding:0 18px;background:var(--navy);color:#fff;font-size:24px;font-weight:700;letter-spacing:.02em}.matric-wrap input{flex:1;min-width:0}
 .error{display:none;margin-top:10px;color:var(--error);font-size:16px;line-height:1.4;font-weight:600}
 .error.show{display:block}
 fieldset.field{border:0;min-width:0}
@@ -207,7 +208,7 @@ html.js-anim .reveal-init.in{opacity:1;transform:none;transition:opacity .7s eas
 <div class="field"><label for="phone-number">WhatsApp Number:</label><input id="phone-number" name="phoneNumber" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-number-error"><p class="error" id="phone-number-error"></p></div>
 <div class="field"><label for="email-address">Email Address:</label><input id="email-address" name="email" type="email" autocomplete="email" required aria-describedby="email-address-error"><p class="error" id="email-address-error"></p></div>
 <div class="field"><label for="username">Username:</label><input id="username" name="username" type="text" autocomplete="username" required aria-describedby="username-error"><p class="error" id="username-error"></p></div>
-<div class="field"><label for="matric-number">Matric Number:</label><input id="matric-number" name="matricNumber" type="text" autocomplete="off" placeholder="FOC/25/000000" required aria-describedby="matric-number-error"><p class="error" id="matric-number-error"></p></div>
+<div class="field"><label for="matric-number">Matric Number:</label><div class="matric-wrap"><span class="matric-prefix">FOC/25/</span><input id="matric-number" name="matricNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="000000" maxlength="6" required aria-describedby="matric-number-error"></div><p class="error" id="matric-number-error"></p></div>
 <div class="field"><label for="password">Password:</label><input id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-error"><p class="error" id="password-error"></p></div>
 <div class="field"><label for="confirm-password">Confirm Password:</label><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required aria-describedby="confirm-password-error"><p class="error" id="confirm-password-error"></p></div>
 <fieldset class="field" aria-describedby="laptop-error"><legend>Do you have a laptop?</legend><div class="radio-row">
@@ -300,7 +301,7 @@ function validateDetails(focusFirst){
   [phone,setError(phone,"phone-number-error",/^[+()\d\s-]{7,24}$/.test(value("phone-number"))?"":"Enter a valid WhatsApp number.")],
   [email,setError(email,"email-address-error",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value("email-address"))?"":"Enter a valid email address.")],
   [username,setError(username,"username-error",/^[A-Za-z0-9_.-]{3,40}$/.test(value("username"))?"":"Use 3–40 letters, numbers, dots, hyphens or underscores.")],
-  [document.getElementById("matric-number"),setError(document.getElementById("matric-number"),"matric-number-error",/^FOC\/\d{2}\/\d{6}$/i.test(value("matric-number"))?"":"Enter your matric number like FOC/25/000000.")],
+  [document.getElementById("matric-number"),setError(document.getElementById("matric-number"),"matric-number-error",/^\d{6}$/.test(value("matric-number"))?"":"Enter the 6 numbers after FOC/25/.")],
   [password,setError(password,"password-error",password.value.length>=8?"":"Use at least 8 characters.")],
   [confirmPassword,setError(confirmPassword,"confirm-password-error",confirmPassword.value&&confirmPassword.value===password.value?"":"Passwords do not match.")],
   [document.querySelector('input[name="hasLaptop"]'),setError(null,"laptop-error",laptop?"":"Choose YES or NO.")],
@@ -328,10 +329,11 @@ function revealPayment(){
  document.getElementById("payment-heading").focus();
  paymentSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
+document.getElementById("matric-number").addEventListener("input",function(){this.value=this.value.replace(/\D/g,"").slice(0,6);});
 document.getElementById("continue-button").addEventListener("click",function(){
  if(!validateDetails(true))return;
  var btn=this;btn.disabled=true;btn.textContent="Checking…";
- api("/rest/v1/rpc/verify_matric",{method:"POST",body:JSON.stringify({p_matric:value("matric-number").toUpperCase()})})
+ api("/rest/v1/rpc/verify_matric",{method:"POST",body:JSON.stringify({p_matric:"FOC/25/"+value("matric-number")})})
  .then(function(ok){
   btn.disabled=false;btn.textContent="Register";
   if(ok===true)revealPayment();
@@ -413,7 +415,7 @@ document.getElementById("registration-form").addEventListener("submit",function(
   var laptop=document.querySelector('input[name="hasLaptop"]:checked');
   return api("/rest/v1/student_profiles",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},authHeaders),body:JSON.stringify({
    user_id:userId,full_name:value("full-name"),whatsapp_number:value("phone-number"),email:email,
-   username:value("username"),matric_number:value("matric-number").toUpperCase(),has_laptop:laptop.value==="yes",confidence_level:document.getElementById("confidence-level").value
+   username:value("username"),matric_number:"FOC/25/"+value("matric-number"),has_laptop:laptop.value==="yes",confidence_level:document.getElementById("confidence-level").value
   })}).then(function(){
    var ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
    var path=userId+"/receipt-"+Date.now()+"."+ext;
