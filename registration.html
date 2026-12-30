@@ -207,6 +207,7 @@ html.js-anim .reveal-init.in{opacity:1;transform:none;transition:opacity .7s eas
 <div class="field"><label for="phone-number">WhatsApp Number:</label><input id="phone-number" name="phoneNumber" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-number-error"><p class="error" id="phone-number-error"></p></div>
 <div class="field"><label for="email-address">Email Address:</label><input id="email-address" name="email" type="email" autocomplete="email" required aria-describedby="email-address-error"><p class="error" id="email-address-error"></p></div>
 <div class="field"><label for="username">Username:</label><input id="username" name="username" type="text" autocomplete="username" required aria-describedby="username-error"><p class="error" id="username-error"></p></div>
+<div class="field"><label for="matric-number">Matric Number:</label><input id="matric-number" name="matricNumber" type="text" autocomplete="off" placeholder="FOC/25/000000" required aria-describedby="matric-number-error"><p class="error" id="matric-number-error"></p></div>
 <div class="field"><label for="password">Password:</label><input id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-error"><p class="error" id="password-error"></p></div>
 <div class="field"><label for="confirm-password">Confirm Password:</label><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required aria-describedby="confirm-password-error"><p class="error" id="confirm-password-error"></p></div>
 <fieldset class="field" aria-describedby="laptop-error"><legend>Do you have a laptop?</legend><div class="radio-row">
@@ -299,6 +300,7 @@ function validateDetails(focusFirst){
   [phone,setError(phone,"phone-number-error",/^[+()\d\s-]{7,24}$/.test(value("phone-number"))?"":"Enter a valid WhatsApp number.")],
   [email,setError(email,"email-address-error",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value("email-address"))?"":"Enter a valid email address.")],
   [username,setError(username,"username-error",/^[A-Za-z0-9_.-]{3,40}$/.test(value("username"))?"":"Use 3–40 letters, numbers, dots, hyphens or underscores.")],
+  [document.getElementById("matric-number"),setError(document.getElementById("matric-number"),"matric-number-error",/^FOC\/\d{2}\/\d{6}$/i.test(value("matric-number"))?"":"Enter your matric number like FOC/25/000000.")],
   [password,setError(password,"password-error",password.value.length>=8?"":"Use at least 8 characters.")],
   [confirmPassword,setError(confirmPassword,"confirm-password-error",confirmPassword.value&&confirmPassword.value===password.value?"":"Passwords do not match.")],
   [document.querySelector('input[name="hasLaptop"]'),setError(null,"laptop-error",laptop?"":"Choose YES or NO.")],
@@ -326,7 +328,17 @@ function revealPayment(){
  document.getElementById("payment-heading").focus();
  paymentSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
-document.getElementById("continue-button").addEventListener("click",function(){if(validateDetails(true))revealPayment();});
+document.getElementById("continue-button").addEventListener("click",function(){
+ if(!validateDetails(true))return;
+ var btn=this;btn.disabled=true;btn.textContent="Checking…";
+ api("/rest/v1/rpc/verify_matric",{method:"POST",body:JSON.stringify({p_matric:value("matric-number").toUpperCase()})})
+ .then(function(ok){
+  btn.disabled=false;btn.textContent="Register";
+  if(ok===true)revealPayment();
+  else{var m=document.getElementById("matric-number");setError(m,"matric-number-error","This matric number is not on the class register. Check it and try again.");m.focus();}
+ })
+ .catch(function(){btn.disabled=false;btn.textContent="Register";revealPayment();});
+});
 ["full-name","phone-number","email-address","username","password","confirm-password"].forEach(function(id){
  document.getElementById(id).addEventListener("input",function(){validateDetails(false);});
 });
@@ -401,7 +413,7 @@ document.getElementById("registration-form").addEventListener("submit",function(
   var laptop=document.querySelector('input[name="hasLaptop"]:checked');
   return api("/rest/v1/student_profiles",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},authHeaders),body:JSON.stringify({
    user_id:userId,full_name:value("full-name"),whatsapp_number:value("phone-number"),email:email,
-   username:value("username"),has_laptop:laptop.value==="yes",confidence_level:document.getElementById("confidence-level").value
+   username:value("username"),matric_number:value("matric-number").toUpperCase(),has_laptop:laptop.value==="yes",confidence_level:document.getElementById("confidence-level").value
   })}).then(function(){
    var ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
    var path=userId+"/receipt-"+Date.now()+"."+ext;
@@ -423,7 +435,8 @@ document.getElementById("registration-form").addEventListener("submit",function(
   finalButton.disabled=false;finalButton.textContent="Register";
   var msg=err.message||"Something went wrong. Please try again.";
   if(/already registered|already exists/i.test(msg))msg="This email is already registered. Message us on WhatsApp and we will sort it out — do not pay again.";
-  if(/student_profiles_username|duplicate key/i.test(msg))msg="That username is already taken. Choose another username and submit again.";
+  if(/matric/i.test(msg))msg="This matric number is already registered. Message us on WhatsApp if this is a mistake — do not pay again.";
+  else if(/student_profiles_username|duplicate key/i.test(msg))msg="That username is already taken. Choose another username and submit again.";
   showNote(msg);
  });
 });
